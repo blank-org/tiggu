@@ -1,3 +1,7 @@
+file_mtime() {
+    stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"
+}
+
 check() {
     local iRoot=$1
     local i=$2
@@ -12,7 +16,7 @@ check() {
     fi
 
     if [ -f "$oRoot$o" ]; then
-        if [ "$(stat -c %Y "$oRoot$o")" -ge "$(stat -c %Y "$iRoot$i")" ]; then
+        if [ "$(file_mtime "$oRoot$o")" -ge "$(file_mtime "$iRoot$i")" ]; then
             return 0
         fi
     fi

@@ -19,7 +19,11 @@ eMode=$param_mode
 fileListPath="./Config/File.tsv"
 idListPath="./Config/ID.tsv"
 renderListPath="./Config/Render.lsv"
-urlListPath="./Config/Url.tsv"
+if [ -f "./Config/Url.tsv" ]; then
+    urlListPath="./Config/Url.tsv"
+else
+    urlListPath="./Config/URL.tsv"
+fi
 scriptListPath="./Config/Script.lsv"
 
 iBaseTemplateFile="Template/Base.php"
@@ -335,11 +339,25 @@ processRecord() {
 }
 
 
-# Common assets live in Url.tsv. Language-specific rows live in Url_<lang>.tsv.
-urlManifests=("./Config/Url.tsv")
+# Common assets live in Url.tsv (or URL.tsv). Language-specific rows live in Url_<lang>.tsv.
+urlManifests=()
+if [ -f "./Config/Url.tsv" ]; then
+    urlManifests+=("./Config/Url.tsv")
+elif [ -f "./Config/URL.tsv" ]; then
+    urlManifests+=("./Config/URL.tsv")
+fi
 shopt -s nullglob
-for extraUrlList in ./Config/Url_*.tsv; do
-    urlManifests+=("$extraUrlList")
+for extraUrlList in ./Config/Url_*.tsv ./Config/URL_*.tsv; do
+    alreadyListed=0
+    for seen in "${urlManifests[@]}"; do
+        if [ "$extraUrlList" -ef "$seen" ]; then
+            alreadyListed=1
+            break
+        fi
+    done
+    if [ "$alreadyListed" -eq 0 ]; then
+        urlManifests+=("$extraUrlList")
+    fi
 done
 shopt -u nullglob
 
